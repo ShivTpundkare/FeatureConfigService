@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: config-service-deployment
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: config-backend
+  template:
+    metadata:
+      labels:
+        app: config-backend
+    spec:
+      containers:
+        - name: config-container
+          image: config-service:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8088
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: config-service-cluster-ip # ◄─── Internal DNS mapping hostname name
+  namespace: default
+spec:
+  selector:
+    app: config-backend
+  ports:
+    - port: 8088
+      targetPort: 8088
